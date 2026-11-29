@@ -5,7 +5,7 @@ let PHONE='+8801812747602';
 const MAX_LEADS=1000;
 const SUPABASE_URL='https://gjdeiwjmzcpswjbxjexq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_KHUcl0XDHpspVjYosgjlNA_WsrnbFCp';
-const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let DESTINATIONS=[
 {name:'Malaysia',flag:'🇲🇾',currency:'MYR',base:91,costMYR:33000,reason:'Affordable English-medium education and practical admission pathways.'},
 {name:'Italy',flag:'🇮🇹',currency:'EUR',base:86,costMYR:42000,reason:'Public universities and regional scholarship opportunities.'},
@@ -21,7 +21,7 @@ const app=document.getElementById('app');let current=null,rates={MYR:1,BDT:25.8,
 const storage={get(){try{return JSON.parse(localStorage.getItem('ig_leads')||'[]')}catch{return[]}},set(v){localStorage.setItem('ig_leads',JSON.stringify(v.slice(0,MAX_LEADS)))}};
 let SITE_CONTENT={phone:'+8801812747602',email:'intellrecurso.bd@gmail.com',address:'Niketon, Dhaka, Bangladesh',website:'intellrecurso.global',homepageIntro:'A colorful, student-friendly global education assessment built for Bangladeshi students—covering preferred country, budget in your own currency, scholarships, universities and next steps.'};
 async function loadCMS(){
-  const {data,error}=await supabase.from('cms_content').select('data').eq('id','site').maybeSingle();
+  const {data,error}=await supabaseClient.from('cms_content').select('data').eq('id','site').maybeSingle();
   if(error||!data)return;
   const c=data.data||{};
   if(c.destinations)DESTINATIONS=c.destinations;
@@ -31,7 +31,7 @@ async function loadCMS(){
   PHONE=SITE_CONTENT.phone||PHONE;
 }
 async function saveCloudLead(lead){
-  const {error}=await supabase.from('leads').insert({id:lead.id,data:lead,status:lead.status,created_at:lead.created});
+  const {error}=await supabaseClient.from('leads').insert({id:lead.id,data:lead,status:lead.status,created_at:lead.created});
   return !error;
 }
 async function loadRates(){try{const r=await fetch('https://open.er-api.com/v6/latest/MYR');const j=await r.json();if(j&&j.rates){for(const c of Object.keys(rates))if(j.rates[c])rates[c]=j.rates[c];localStorage.setItem('ig_fx',JSON.stringify({at:Date.now(),rates}))}}catch(e){const c=JSON.parse(localStorage.getItem('ig_fx')||'null');if(c&&c.rates)rates=c.rates}}
@@ -43,33 +43,33 @@ function report(){const r=current,t=r.top,rom=r.ranked.find(x=>x.name==='Romania
 function contactPage(){app.innerHTML=`<section class="wrap"><div class="section-title"><div class="eyebrow">CONTACT INTELLRECURSO GLOBAL</div><h2>Let’s plan your international education journey</h2><p>Use WhatsApp for the fastest response or submit a message below.</p></div><div class="contact-grid"><div class="contact-card"><h3>Direct contact</h3><div class="uni">📱 WhatsApp: ${SITE_CONTENT.phone}</div><div class="uni">✉️ Email: ${SITE_CONTENT.email}</div><div class="uni">📍 ${SITE_CONTENT.address}</div><div class="uni">🌐 ${SITE_CONTENT.website}</div><a class="btn btn-orange" style="display:inline-block;text-decoration:none;margin-top:16px" target="_blank" href="https://wa.me/${String(SITE_CONTENT.phone).replace(/\D/g,'')}?text=Hello%20Intellrecurso%20Global%2C%20I%20need%20study%20abroad%20guidance.">Open WhatsApp</a></div><form class="contact-card" onsubmit="sendContact(event)"><div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Phone / WhatsApp</label><input name="phone" required></div><div class="field"><label>Message</label><textarea name="message" rows="5" required></textarea></div><button class="btn btn-primary" style="width:100%;margin-top:13px">Send through WhatsApp</button></form></div></section>`}
 function sendContact(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));location.href=`https://wa.me/8801812747602?text=${encodeURIComponent(`Hello Intellrecurso Global, my name is ${f.name}. Phone: ${f.phone}. Message: ${f.message}`)}`}
 async function adminLogin(){
-  const {data}=await supabase.auth.getSession();
+  const {data}=await supabaseClient.auth.getSession();
   if(data.session){return admin();}
   app.innerHTML=`<section class="wrap"><div class="card" style="max-width:440px;margin:auto"><div class="eyebrow">STAFF ACCESS</div><h2>Secure admin login</h2><p class="note">Sign in with the authorized Supabase account.</p><form id="loginForm"><div class="field"><label>Email</label><input name="email" type="email" value="intellrecurso.bd@gmail.com" required></div><div class="field"><label>Password</label><input name="password" type="password" required></div><button class="btn btn-primary" style="width:100%;margin-top:14px">Open dashboard</button></form></div></section>`;
   loginForm.onsubmit=async e=>{
     e.preventDefault();
     const f=new FormData(e.target);
-    const {error}=await supabase.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});
+    const {error}=await supabaseClient.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});
     if(error)return alert(error.message);
     admin();
   };
 }
 async function admin(){
-  const {data:{session}}=await supabase.auth.getSession();
+  const {data:{session}}=await supabaseClient.auth.getSession();
   if(!session)return adminLogin();
-  const {data:profile}=await supabase.from('profiles').select('role').eq('id',session.user.id).maybeSingle();
+  const {data:profile}=await supabaseClient.from('profiles').select('role').eq('id',session.user.id).maybeSingle();
   if(!profile||profile.role!=='admin')return alert('This account is not authorized as an administrator.');
-  const {data:cloudRows}=await supabase.from('leads').select('id,data,status,created_at').order('created_at',{ascending:false});
+  const {data:cloudRows}=await supabaseClient.from('leads').select('id,data,status,created_at').order('created_at',{ascending:false});
   const leads=(cloudRows||[]).map(x=>({...x.data,status:x.status,created:x.created_at}));
   const hot=leads.filter(x=>x.status==='Hot').length,rom=leads.filter(x=>x.form.preferred==='Romania'||x.top.name==='Romania').length;
   app.innerHTML=`<section class="wrap"><div class="report-top"><div><div class="eyebrow">INTELLRECURSO CRM</div><h2 style="font-size:38px;margin:8px 0">Lead dashboard</h2></div><div class="actions"><button class="btn btn-secondary" onclick="contentEditor()">Edit website content</button><button class="btn btn-primary" onclick="csv()">Export CSV</button><button class="btn btn-secondary" onclick="adminLogout()">Sign out</button></div></div><div class="stats"><div class="stat"><span>Total leads</span><b>${leads.length}</b></div><div class="stat"><span>Browser fallback</span><b>${storage.get().length}</b></div><div class="stat"><span>Hot leads</span><b>${hot}</b></div><div class="stat"><span>Romania interest</span><b>${rom}</b></div></div><div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>WHATSAPP</th><th>COURSE</th><th>PREFERRED</th><th>BUDGET</th><th>BEST FIT</th><th>STATUS</th></tr></thead><tbody>${leads.length?leads.map(x=>`<tr><td><b>${esc(x.form.name)}</b><br><small>${new Date(x.created).toLocaleString()}</small></td><td><a target="_blank" href="https://wa.me/${String(x.form.phone).replace(/\D/g,'')}">${esc(x.form.phone)}</a></td><td>${esc(x.form.course)}</td><td>${esc(x.form.preferred)}</td><td>${esc(x.form.budget)} ${esc(x.form.currency)}</td><td>${x.top.flag} ${x.top.name} ${x.top.score}%</td><td><select onchange="updateLeadStatus('${esc(x.id)}',this.value)"><option ${x.status==='Hot'?'selected':''}>Hot</option><option ${x.status==='Warm'?'selected':''}>Warm</option><option ${x.status==='Nurture'?'selected':''}>Nurture</option></select></td></tr>`).join(''):'<tr><td colspan="7">No leads submitted yet.</td></tr>'}</tbody></table></div></section>`;
 }
 async function updateLeadStatus(id,status){
-  const {error}=await supabase.from('leads').update({status}).eq('id',id);
+  const {error}=await supabaseClient.from('leads').update({status}).eq('id',id);
   if(error)return alert(error.message);
   admin();
 }
-async function adminLogout(){await supabase.auth.signOut();adminLogin();}
+async function adminLogout(){await supabaseClient.auth.signOut();adminLogin();}
 function contentEditor(){
   const payload={destinations:DESTINATIONS,universities:UNIVERSITIES,sources:SOURCES,...SITE_CONTENT};
   app.innerHTML=`<section class="wrap"><div class="report-top"><div><div class="eyebrow">CONTENT MANAGEMENT</div><h2 style="margin:8px 0">Edit website data</h2></div><button class="btn btn-secondary" onclick="admin()">Back to leads</button></div><div class="card"><p class="note">Edit the JSON below. Keep valid JSON syntax. Destination rankings, university lists, source links and contact/homepage details are all included.</p><textarea id="cmsJson" rows="24" style="width:100%;border:1px solid #d9dfeb;border-radius:12px;padding:14px;font-family:Consolas,monospace">${esc(JSON.stringify(payload,null,2))}</textarea><button class="btn btn-primary" style="margin-top:14px" onclick="saveContent()">Save website content</button></div></section>`;
@@ -78,13 +78,13 @@ async function saveContent(){
   let payload;
   try{payload=JSON.parse(document.getElementById('cmsJson').value)}
   catch(error){return alert('Invalid JSON: '+error.message)}
-  const {error}=await supabase.from('cms_content').upsert({id:'site',data:payload,updated_at:new Date().toISOString()});
+  const {error}=await supabaseClient.from('cms_content').upsert({id:'site',data:payload,updated_at:new Date().toISOString()});
   if(error)return alert(error.message);
   await loadCMS();
   alert('Website content saved.');
   home();
 }
-async function csv(){const {data}=await supabase.from('leads').select('id,data,status,created_at').order('created_at',{ascending:false});const a=(data||[]).map(x=>({...x.data,status:x.status,created:x.created_at}));const rows=[['Name','Phone','Email','Qualification','Course','Preferred Country','Budget','Currency','Best Fit','Score','Status','Created'],...a.map(x=>[x.form.name,x.form.phone,x.form.email,x.form.qualification,x.form.course,x.form.preferred,x.form.budget,x.form.currency,x.top.name,x.top.score,x.status,x.created])];const text=rows.map(r=>r.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(',')).join('\n');const u=URL.createObjectURL(new Blob([text],{type:'text/csv'}));const aEl=document.createElement('a');aEl.href=u;aEl.download='intellrecurso-leads.csv';aEl.click();URL.revokeObjectURL(u)}
+async function csv(){const {data}=await supabaseClient.from('leads').select('id,data,status,created_at').order('created_at',{ascending:false});const a=(data||[]).map(x=>({...x.data,status:x.status,created:x.created_at}));const rows=[['Name','Phone','Email','Qualification','Course','Preferred Country','Budget','Currency','Best Fit','Score','Status','Created'],...a.map(x=>[x.form.name,x.form.phone,x.form.email,x.form.qualification,x.form.course,x.form.preferred,x.form.budget,x.form.currency,x.top.name,x.top.score,x.status,x.created])];const text=rows.map(r=>r.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(',')).join('\n');const u=URL.createObjectURL(new Blob([text],{type:'text/csv'}));const aEl=document.createElement('a');aEl.href=u;aEl.download='intellrecurso-leads.csv';aEl.click();URL.revokeObjectURL(u)}
 function esc(v){return String(v??'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]))}
 async function initializeSite(){await loadCMS();await loadRates();home();}
 initializeSite();
