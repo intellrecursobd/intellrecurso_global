@@ -22,6 +22,19 @@ alter table public.profiles enable row level security;
 alter table public.cms_content enable row level security;
 alter table public.leads enable row level security;
 
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to authenticated;
+grant select on public.cms_content to anon, authenticated;
+grant all on public.cms_content to authenticated;
+grant insert on public.leads to anon, authenticated;
+grant select, update, delete on public.leads to authenticated;
+
+drop policy if exists "Users can read own profile" on public.profiles;
+create policy "Users can read own profile"
+on public.profiles for select
+to authenticated
+using (id = auth.uid());
+
 create policy "Public can read CMS content"
 on public.cms_content for select
 to anon, authenticated
