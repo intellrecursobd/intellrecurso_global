@@ -6,9 +6,6 @@ https://intellrecurso.global/
 Vercel deployment:
 https://intellrecurso-ai-future-desk.vercel.app
 
-Admin PIN:
-1234
-
 Features:
 - Student assessment
 - Preferred country and subject
@@ -22,4 +19,10 @@ Features:
 - Up to 1,000 leads stored in one browser
 
 Important:
-The free version stores leads in the browser used for registration. For shared cloud leads from multiple devices, connect a free Supabase database.
+Leads are saved to Supabase and kept in browser storage as a fallback.
+
+Admin setup:
+1. In Supabase SQL Editor, run supabase_schema.sql.
+2. In Supabase Authentication, create a user for intellrecurso.bd@gmail.com.
+3. Add that user's UUID to public.profiles with role 'admin'.
+4. In Authentication URL Configuration, allow https://intellrecurso.global/.
