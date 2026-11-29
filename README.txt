@@ -1,6 +1,9 @@
 INTELLRECURSO GLOBAL FREE WEBSITE
 
 Live website:
+https://intellrecurso.global/
+
+Vercel deployment:
 https://intellrecurso-ai-future-desk.vercel.app
 
 Admin PIN:
