@@ -19,7 +19,7 @@ let UNIVERSITIES={Malaysia:['University of Malaya','Taylor’s University','UCSI
 let SOURCES={Malaysia:[['MQR','https://www2.mqa.gov.my/mqr/'],['Education Malaysia','https://educationmalaysia.gov.my/']],Italy:[['Universitaly','https://www.universitaly.it/'],['Study in Italy','https://studyinitaly.esteri.it/']],Romania:[['Study in Romania','https://studyinromania.gov.ro/']], 'United Kingdom':[['Discover Uni','https://discoveruni.gov.uk/']],Australia:[['CRICOS','https://cricos.education.gov.au/']], 'New Zealand':[ ['Study with New Zealand','https://www.studywithnewzealand.govt.nz/'],['NZQA','https://www.nzqa.govt.nz/']], 'United States':[ ['EducationUSA','https://educationusa.state.gov/']]};
 const app=document.getElementById('app');let current=null,rates={MYR:1,BDT:25.8,USD:.235,EUR:.216,GBP:.184,AUD:.36,NZD:.39,RON:1.08};
 const storage={get(){try{return JSON.parse(localStorage.getItem('ig_leads')||'[]')}catch{return[]}},set(v){localStorage.setItem('ig_leads',JSON.stringify(v.slice(0,MAX_LEADS)))}};
-let SITE_CONTENT={phone:'+8801812747602',email:'intellrecurso.bd@gmail.com',address:'Niketon, Dhaka, Bangladesh',website:'intellrecurso.global',homepageIntro:'A colorful, student-friendly global education assessment built for Bangladeshi students—covering preferred country, budget in your own currency, scholarships, universities and next steps.'};
+let SITE_CONTENT={companyName:'Intellrecurso Global',tagline:'The Journey of International Education',logoUrl:'',logoAlt:'Intellrecurso Global logo',phone:'+8801812747602',email:'intellrecurso.bd@gmail.com',address:'Niketon, Dhaka, Bangladesh',website:'intellrecurso.global',heroEyebrow:'UNIVERSITY ACTIVATION EDITION',heroTitle:'Your global future, guided by Intellrecurso.',heroIntro:'A colorful, student-friendly global education assessment built for Bangladeshi students—covering preferred country, budget in your own currency, scholarships, universities and next steps.',heroCardEyebrow:'AI FUTURE DESK',heroCardTitle:'Choose your dream. Compare your strongest options.',heroCardText:'Live currency conversion, seven destinations, scholarship pathways and a printable roadmap in one experience.'};
 async function loadCMS(){
   const {data,error}=await supabaseClient.from('cms_content').select('data').eq('id','site').maybeSingle();
   if(error||!data)return;
@@ -29,13 +29,19 @@ async function loadCMS(){
   if(c.sources)SOURCES=c.sources;
   SITE_CONTENT={...SITE_CONTENT,...c};
   PHONE=SITE_CONTENT.phone||PHONE;
+  applyBrand();
+}
+function applyBrand(){
+  document.querySelector('.brand').innerHTML=`${SITE_CONTENT.logoUrl?`<img src="${esc(SITE_CONTENT.logoUrl)}" alt="${esc(SITE_CONTENT.logoAlt||SITE_CONTENT.companyName)}" style="width:50px;height:50px;object-fit:contain;border-radius:12px">`:`<div class="brand-mark">IG</div>`}<div><strong>${esc(SITE_CONTENT.companyName)}</strong><span>${esc(SITE_CONTENT.tagline)}</span></div>`;
+  document.querySelector('footer').innerHTML=`<div><strong>${esc(SITE_CONTENT.companyName)}</strong><br>${esc(SITE_CONTENT.address)}</div><div>WhatsApp: ${esc(SITE_CONTENT.phone)}<br>${esc(SITE_CONTENT.email)}</div><div>Malaysia · Italy · Romania · UK · USA · Australia · New Zealand</div>`;
+  document.title=`${SITE_CONTENT.companyName} — AI Future Desk`;
 }
 async function saveCloudLead(lead){
   const {error}=await supabaseClient.from('leads').insert({id:lead.id,data:lead,status:lead.status,created_at:lead.created});
   return !error;
 }
 async function loadRates(){try{const r=await fetch('https://open.er-api.com/v6/latest/MYR');const j=await r.json();if(j&&j.rates){for(const c of Object.keys(rates))if(j.rates[c])rates[c]=j.rates[c];localStorage.setItem('ig_fx',JSON.stringify({at:Date.now(),rates}))}}catch(e){const c=JSON.parse(localStorage.getItem('ig_fx')||'null');if(c&&c.rates)rates=c.rates}}
-function home(){app.innerHTML=`<section class="wrap hero"><div><div class="eyebrow">UNIVERSITY ACTIVATION EDITION</div><h1>Your global future, guided by <span class="gradient">Intellrecurso.</span></h1><p class="lead">A colorful, student-friendly global education assessment built for Bangladeshi students—covering preferred country, budget in your own currency, scholarships, universities and next steps.</p><div class="actions"><button class="btn btn-primary" onclick="assessment()">Start free assessment</button><button class="btn btn-orange" onclick="contactPage()">Talk to a counselor</button></div><div class="trust"><span>4.1K+ community</span><span>100% recommended</span><span>WhatsApp guidance</span><span>Italy & Romania focus</span></div></div><div class="hero-card"><div class="eyebrow" style="color:#ffd66b">AI FUTURE DESK</div><h2>Choose your dream. Compare your strongest options.</h2><p>Live currency conversion, seven destinations, scholarship pathways and a printable roadmap in one experience.</p><div class="dest-grid">${DESTINATIONS.slice(0,6).map(d=>`<div class="dest"><b>${d.flag} ${d.name}</b><small style="display:block;margin-top:5px;opacity:.8">Personalized match</small></div>`).join('')}</div></div></section><section class="wrap"><div class="section-title"><div class="eyebrow">WHY STUDENTS WILL LOVE IT</div><h2>Fast, visual and personal</h2><p>Students can choose “Any country,” compare results, see university examples and contact your counselors immediately.</p></div><div class="feature-grid"><div class="card"><div class="feature-icon">💱</div><h3>Choose your currency</h3><p>Budget can be entered in BDT, MYR, USD, EUR, GBP, AUD, NZD or RON, then converted using a live public rate when available.</p></div><div class="card"><div class="feature-icon">🎓</div><h3>Official-source verification</h3><p>Results include official regulator and university-search links plus a last-checked date.</p></div><div class="card"><div class="feature-icon">💬</div><h3>Instant WhatsApp</h3><p>Students can open a prefilled WhatsApp chat with Intellrecurso Global directly from their report.</p></div></div></section>`}
+function home(){applyBrand();app.innerHTML=`<section class="wrap hero"><div><div class="eyebrow">${esc(SITE_CONTENT.heroEyebrow)}</div><h1>${esc(SITE_CONTENT.heroTitle)}</h1><p class="lead">${esc(SITE_CONTENT.heroIntro)}</p><div class="actions"><button class="btn btn-primary" onclick="assessment()">Start free assessment</button><button class="btn btn-orange" onclick="contactPage()">Talk to a counselor</button></div><div class="trust"><span>4.1K+ community</span><span>100% recommended</span><span>WhatsApp guidance</span><span>Italy & Romania focus</span></div></div><div class="hero-card"><div class="eyebrow" style="color:#ffd66b">${esc(SITE_CONTENT.heroCardEyebrow)}</div><h2>${esc(SITE_CONTENT.heroCardTitle)}</h2><p>${esc(SITE_CONTENT.heroCardText)}</p><div class="dest-grid">${DESTINATIONS.slice(0,6).map(d=>`<div class="dest"><b>${esc(d.flag)} ${esc(d.name)}</b><small style="display:block;margin-top:5px;opacity:.8">Personalized match</small></div>`).join('')}</div></div></section><section class="wrap"><div class="section-title"><div class="eyebrow">WHY STUDENTS WILL LOVE IT</div><h2>Fast, visual and personal</h2><p>Students can choose “Any country,” compare results, see university examples and contact your counselors immediately.</p></div><div class="feature-grid"><div class="card"><div class="feature-icon">💱</div><h3>Choose your currency</h3><p>Budget can be entered in BDT, MYR, USD, EUR, GBP, AUD, NZD or RON, then converted using a live public rate when available.</p></div><div class="card"><div class="feature-icon">🎓</div><h3>Official-source verification</h3><p>Results include official regulator and university-search links plus a last-checked date.</p></div><div class="card"><div class="feature-icon">💬</div><h3>Instant WhatsApp</h3><p>Students can open a prefilled WhatsApp chat with Intellrecurso Global directly from their report.</p></div></div></section>`}
 function assessment(){app.innerHTML=`<section class="wrap"><div class="section-title"><div class="eyebrow">PERSONALIZED ASSESSMENT</div><h2>Discover your strongest study pathway</h2><p>Complete the profile below. “Any country” lets the system recommend freely.</p></div><form id="studentForm" class="form-card form-grid"><div class="field"><label>Full name</label><input name="name" required></div><div class="field"><label>WhatsApp number</label><input name="phone" required></div><div class="field"><label>Email</label><input name="email" type="email"></div><div class="field"><label>Current qualification</label><select name="qualification"><option>SSC / O-Level</option><option>HSC / A-Level</option><option>Diploma</option><option>Bachelor</option><option>Master</option><option>Other</option></select></div><div class="field"><label>GPA / CGPA</label><input name="cgpa" type="number" min="0" max="5" step=".01" value="3.20" required></div><div class="field"><label>Preferred subject</label><select name="course"><option>Any subject / need guidance</option><option>Computer Science / IT</option><option>Engineering</option><option>Business / Management</option><option>Data Science / AI</option><option>Health Sciences</option><option>Social Sciences</option><option>Hospitality / Tourism</option><option>Arts / Design</option><option>Other</option></select></div><div class="field"><label>Preferred country</label><select name="preferred"><option>Any country / open to recommendations</option>${DESTINATIONS.map(d=>`<option>${d.name}</option>`).join('')}</select></div><div class="field"><label>Annual budget</label><div class="budget-row"><input name="budget" type="number" value="1000000" required><select name="currency"><option>BDT</option><option>MYR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AUD</option><option>NZD</option><option>RON</option></select></div></div><div class="field"><label>English status</label><select name="english"><option>IELTS 7.0+</option><option>IELTS 6.0–6.5</option><option>IELTS 5.5</option><option>MOI only</option><option>No test yet</option><option>Other English test</option></select></div><div class="field"><label>Scholarship requirement</label><select name="scholarship"><option>Essential</option><option>Preferred</option><option>Not essential</option><option>Not sure</option></select></div><div class="field"><label>Preferred intake</label><select name="intake"><option>Any intake</option><option>Next available intake</option><option>Within 6 months</option><option>Within 12 months</option><option>Still planning</option></select></div><div class="field"><label>Passport status</label><select name="passport"><option>Ready</option><option>Applied</option><option>Not started</option></select></div><div class="wide"><label style="display:flex;gap:9px;align-items:flex-start;font-size:13px"><input type="checkbox" required style="width:auto;margin-top:3px"> I agree that Intellrecurso Global may use my information for education counseling and follow-up.</label></div><div class="wide"><button class="btn btn-primary" style="width:100%">Generate my roadmap</button></div></form></section>`;studentForm.onsubmit=e=>{e.preventDefault();generate(Object.fromEntries(new FormData(e.target)))}}
 function toMYR(amount,currency){return Number(amount)/(rates[currency]||1)}function money(myr,currency){return new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(myr*(rates[currency]||1))+' '+currency}
 async function generate(f){const g=+f.cgpa,b=toMYR(+f.budget,f.currency);const ranked=DESTINATIONS.map(d=>{let s=d.base;if(f.preferred===d.name)s+=9;if(b>=d.costMYR)s+=5;else if(b<d.costMYR*.7)s-=13;else if(b<d.costMYR)s-=5;if(g>=3.7)s+=5;else if(g<2.5)s-=9;if(f.english==='No test yet'&&['United Kingdom','Australia','New Zealand','United States'].includes(d.name))s-=8;if(f.scholarship==='Essential'&&['Italy','Romania'].includes(d.name))s+=7;if(f.scholarship==='Essential'&&['United Kingdom','Australia','New Zealand','United States'].includes(d.name))s-=4;if(f.passport==='Ready')s+=2;return {...d,score:Math.max(42,Math.min(98,Math.round(s)))}}).sort((a,b)=>b.score-a.score);current={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),created:new Date().toISOString(),form:f,budgetMYR:b,ranked,top:ranked[0],status:ranked[0].score>=88?'Hot':ranked[0].score>=74?'Warm':'Nurture'};let list=storage.get();storage.set([current,...list]);await saveCloudLead(current);report()}
@@ -71,13 +77,71 @@ async function updateLeadStatus(id,status){
 }
 async function adminLogout(){await supabaseClient.auth.signOut();adminLogin();}
 function contentEditor(){
-  const payload={destinations:DESTINATIONS,universities:UNIVERSITIES,sources:SOURCES,...SITE_CONTENT};
-  app.innerHTML=`<section class="wrap"><div class="report-top"><div><div class="eyebrow">CONTENT MANAGEMENT</div><h2 style="margin:8px 0">Edit website data</h2></div><button class="btn btn-secondary" onclick="admin()">Back to leads</button></div><div class="card"><p class="note">Edit the JSON below. Keep valid JSON syntax. Destination rankings, university lists, source links and contact/homepage details are all included.</p><textarea id="cmsJson" rows="24" style="width:100%;border:1px solid #d9dfeb;border-radius:12px;padding:14px;font-family:Consolas,monospace">${esc(JSON.stringify(payload,null,2))}</textarea><button class="btn btn-primary" style="margin-top:14px" onclick="saveContent()">Save website content</button></div></section>`;
+  const destinations=DESTINATIONS.map((d,i)=>`<div class="card" style="margin:12px 0"><div class="form-grid">
+    <div class="field"><label>Destination name</label><input id="dest-name-${i}" value="${esc(d.name)}"></div>
+    <div class="field"><label>Flag / symbol</label><input id="dest-flag-${i}" value="${esc(d.flag)}"></div>
+    <div class="field"><label>Currency</label><input id="dest-currency-${i}" value="${esc(d.currency)}"></div>
+    <div class="field"><label>Ranking score</label><input id="dest-base-${i}" type="number" value="${esc(d.base)}"></div>
+    <div class="field"><label>Annual cost (MYR)</label><input id="dest-cost-${i}" type="number" value="${esc(d.costMYR)}"></div>
+    <div class="field wide"><label>Short description</label><textarea id="dest-reason-${i}" rows="2">${esc(d.reason)}</textarea></div>
+    <div class="field wide"><label>University names (one per line)</label><textarea id="universities-${i}" rows="5">${esc((UNIVERSITIES[d.name]||[]).join('\n'))}</textarea></div>
+    <div class="field wide"><label>Official sources (one per line: Source name | URL)</label><textarea id="sources-${i}" rows="3">${esc((SOURCES[d.name]||[]).map(s=>`${s[0]} | ${s[1]}`).join('\n'))}</textarea></div>
+  </div></div>`).join('');
+  app.innerHTML=`<section class="wrap"><div class="report-top"><div><div class="eyebrow">CONTENT MANAGEMENT</div><h2 style="margin:8px 0">Edit website content</h2></div><button class="btn btn-secondary" onclick="admin()">Back to leads</button></div>
+  <form id="contentForm" class="card">
+    <h3>Brand and logo</h3><div class="form-grid">
+      <div class="field"><label>Company name</label><input name="companyName" value="${esc(SITE_CONTENT.companyName)}"></div>
+      <div class="field"><label>Tagline</label><input name="tagline" value="${esc(SITE_CONTENT.tagline)}"></div>
+      <div class="field"><label>Upload logo image</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"><small class="note">PNG, JPG, SVG or WebP, up to 400 KB.</small></div>
+      <div class="field wide"><label>Logo image URL or uploaded image</label><input id="logoUrl" name="logoUrl" value="${esc(SITE_CONTENT.logoUrl)}" placeholder="Upload a logo or paste a public image URL"></div>
+      ${SITE_CONTENT.logoUrl?`<div class="field wide"><label>Logo preview</label><img id="logoPreview" src="${esc(SITE_CONTENT.logoUrl)}" alt="Logo preview" style="width:100px;height:100px;object-fit:contain;border:1px solid #e5e9f3;border-radius:12px;padding:8px"></div>`:'<div class="field wide"><label>Logo preview</label><div id="logoPreview" style="width:100px;height:100px;display:grid;place-items:center;border:1px solid #e5e9f3;border-radius:12px">IG</div></div>'}
+      <div class="field"><label>Logo description</label><input name="logoAlt" value="${esc(SITE_CONTENT.logoAlt)}"></div>
+    </div>
+    <h3 style="margin-top:25px">Contact details</h3><div class="form-grid">
+      <div class="field"><label>WhatsApp number</label><input name="phone" value="${esc(SITE_CONTENT.phone)}"></div>
+      <div class="field"><label>Email address</label><input name="email" type="email" value="${esc(SITE_CONTENT.email)}"></div>
+      <div class="field"><label>Address</label><input name="address" value="${esc(SITE_CONTENT.address)}"></div>
+      <div class="field"><label>Website</label><input name="website" value="${esc(SITE_CONTENT.website)}"></div>
+    </div>
+    <h3 style="margin-top:25px">Homepage text</h3><div class="form-grid">
+      <div class="field"><label>Small heading</label><input name="heroEyebrow" value="${esc(SITE_CONTENT.heroEyebrow)}"></div>
+      <div class="field wide"><label>Main headline</label><textarea name="heroTitle" rows="2">${esc(SITE_CONTENT.heroTitle)}</textarea></div>
+      <div class="field wide"><label>Introduction</label><textarea name="heroIntro" rows="4">${esc(SITE_CONTENT.heroIntro)}</textarea></div>
+      <div class="field"><label>Card small heading</label><input name="heroCardEyebrow" value="${esc(SITE_CONTENT.heroCardEyebrow)}"></div>
+      <div class="field wide"><label>Card headline</label><textarea name="heroCardTitle" rows="2">${esc(SITE_CONTENT.heroCardTitle)}</textarea></div>
+      <div class="field wide"><label>Card text</label><textarea name="heroCardText" rows="3">${esc(SITE_CONTENT.heroCardText)}</textarea></div>
+    </div>
+    <h3 style="margin-top:25px">Destinations and universities</h3>${destinations}
+    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:18px">Save website content</button>
+  </form></section>`;
+  contentForm.onsubmit=e=>{e.preventDefault();saveContent()};
+  logoFile.onchange=e=>{
+    const file=e.target.files[0];
+    if(!file)return;
+    if(file.size>400*1024)return alert('Logo must be 400 KB or smaller.');
+    const reader=new FileReader();
+    reader.onload=()=>{
+      logoUrl.value=reader.result;
+      const preview=document.getElementById('logoPreview');
+      if(preview.tagName==='IMG')preview.src=reader.result;
+      else preview.outerHTML=`<img id="logoPreview" src="${esc(reader.result)}" alt="Logo preview" style="width:100px;height:100px;object-fit:contain;border:1px solid #e5e9f3;border-radius:12px;padding:8px">`;
+    };
+    reader.readAsDataURL(file);
+  };
 }
 async function saveContent(){
-  let payload;
-  try{payload=JSON.parse(document.getElementById('cmsJson').value)}
-  catch(error){return alert('Invalid JSON: '+error.message)}
+  const form=document.getElementById('contentForm');
+  const data=Object.fromEntries(new FormData(form));
+  const destinations=DESTINATIONS.map((d,i)=>{
+    const name=document.getElementById(`dest-name-${i}`).value.trim();
+    const universityLines=(document.getElementById(`universities-${i}`).value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    const sourceLines=(document.getElementById(`sources-${i}`).value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    const sources=sourceLines.map(line=>{const p=line.split('|');return [p.shift().trim(),p.join('|').trim()].filter(Boolean)}).filter(x=>x.length===2);
+    UNIVERSITIES[name]=universityLines;
+    SOURCES[name]=sources;
+    return {...d,name,flag:document.getElementById(`dest-flag-${i}`).value.trim(),currency:document.getElementById(`dest-currency-${i}`).value.trim(),base:Number(document.getElementById(`dest-base-${i}`).value)||d.base,costMYR:Number(document.getElementById(`dest-cost-${i}`).value)||d.costMYR,reason:document.getElementById(`dest-reason-${i}`).value.trim()};
+  });
+  const payload={...data,destinations,universities:UNIVERSITIES,sources:SOURCES};
   const {error}=await supabaseClient.from('cms_content').upsert({id:'site',data:payload,updated_at:new Date().toISOString()});
   if(error)return alert(error.message);
   await loadCMS();
